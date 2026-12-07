@@ -37,7 +37,7 @@ def optional_int(value: Any) -> int | None:
 
 
 def read_csv(name: str) -> pd.DataFrame:
-    return pd.read_csv(RAW_DIR / name, dtype=str).where(pd.notna, None)
+    return pd.read_csv(RAW_DIR / name, dtype=str).astype(object).where(pd.notna, None)
 
 
 def execute_sql_file(conn: psycopg.Connection, path: Path) -> None:
@@ -63,7 +63,16 @@ def reject_record(
         INSERT INTO auditoria.registros_rejeitados (origem, linha, motivo, payload)
         VALUES (%s, %s, %s, %s::jsonb)
         """,
-        (origin, line, reason, json.dumps(payload, default=str)),
+        (
+            origin,
+            line,
+            reason,
+            json.dumps(
+                {key: normalize_value(value) for key, value in payload.items()},
+                default=str,
+                allow_nan=False,
+            ),
+        ),
     )
 
 
@@ -195,11 +204,15 @@ def load_transacoes(conn: psycopg.Connection, valid_conta_ids: set[int]) -> None
         destino = optional_int(payload.get("conta_destino_id"))
 
         if valor <= 0:
-            reject_record(conn, "transacoes.csv", index + 2, "Valor da transacao deve ser positivo", payload)
+            reject_record(
+                conn, "transacoes.csv", index + 2, "Valor da transacao deve ser positivo", payload
+            )
             continue
 
         if origem is None and destino is None:
-            reject_record(conn, "transacoes.csv", index + 2, "Transacao sem conta origem ou destino", payload)
+            reject_record(
+                conn, "transacoes.csv", index + 2, "Transacao sem conta origem ou destino", payload
+            )
             continue
 
         if origem is not None and origem not in valid_conta_ids:
@@ -362,11 +375,14 @@ def load_fact(conn: psycopg.Connection) -> None:
 
 def run() -> None:
     # Validate inputs before connecting or rebuilding any database tables.
-    required = ['agencias.csv', 'produtos.csv', 'clientes.csv', 'contas.csv', 'transacoes.csv']
+    required = ["agencias.csv", "produtos.csv", "clientes.csv", "contas.csv", "transacoes.csv"]
     missing = [name for name in required if not (RAW_DIR / name).is_file()]
     if missing:
-        raise FileNotFoundError('Missing input CSVs: ' + ', '.join(missing) +
-                                '. Generate fictional data with python -m etl.generate_demo_data')
+        raise FileNotFoundError(
+            "Missing input CSVs: "
+            + ", ".join(missing)
+            + ". Generate fictional data with python -m etl.generate_demo_data"
+        )
     with psycopg.connect(get_database_url()) as conn:
         setup_database(conn)
         load_agencias(conn)
