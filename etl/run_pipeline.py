@@ -361,6 +361,12 @@ def load_fact(conn: psycopg.Connection) -> None:
 
 
 def run() -> None:
+    # Validate inputs before connecting or rebuilding any database tables.
+    required = ['agencias.csv', 'produtos.csv', 'clientes.csv', 'contas.csv', 'transacoes.csv']
+    missing = [name for name in required if not (RAW_DIR / name).is_file()]
+    if missing:
+        raise FileNotFoundError('Missing input CSVs: ' + ', '.join(missing) +
+                                '. Generate fictional data with python -m etl.generate_demo_data')
     with psycopg.connect(get_database_url()) as conn:
         setup_database(conn)
         load_agencias(conn)

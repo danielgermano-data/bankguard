@@ -122,6 +122,16 @@ No PowerShell, configure a conexao local com o PostgreSQL do Docker:
 $env:DATABASE_URL = 'postgresql://postgres:postgres@localhost:5433/bankguard'
 ```
 
+Para uma demonstracao reproduzivel, gere os CSVs ficticios (o comando recusa sobrescrever arquivos existentes):
+
+```bash
+python -m etl.generate_demo_data
+```
+
+Os dados incluem um CPF invalido e uma transacao negativa para demonstrar rejeicoes.
+**Use um banco exclusivo de demonstracao: o ETL recria as tabelas do projeto.**
+A ausencia de CSVs agora interrompe a execucao antes de qualquer alteracao no banco.
+
 Depois execute o pipeline:
 
 ```bash
