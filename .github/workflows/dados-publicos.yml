@@ -1,0 +1,32 @@
+name: Validação com dados públicos
+on:
+  push:
+    branches: [main]
+    paths: ['validacao/**', '**/*.py', '.github/workflows/dados-publicos.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reproduzir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['127.0.0.1:55432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      POSTGRES_ADMIN_DSN: postgresql://postgres@127.0.0.1:55432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'pandas<3' 'psycopg[binary]' 'fastapi' 'httpx' 'python-dotenv'
+      - run: curl --fail --location --silent --show-error --retry 3 --max-time 150 'https://web.archive.org/web/20070214120527id_/http://lisp.vse.cz/pkdd99/DATA/data_berka.zip' -o data_berka.zip
+      - name: Executar e comparar com o resultado publicado
+        run: |
+          python validacao/executar.py data_berka.zip > observado.json
+          python -c "import json; from pathlib import Path; ler = lambda p: json.loads(Path(p).read_text(encoding='utf-8-sig')); assert ler('observado.json') == ler('validacao/resultado.json'), 'Resultado divergente'"

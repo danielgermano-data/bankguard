@@ -4,6 +4,19 @@
 
 Plataforma de monitoramento e analise de transacoes bancarias.
 
+## Teste com dados públicos
+
+Em duas cargas de **109 lançamentos** de uma conta anonimizada da base bancária tcheca PKDD’99, o PostgreSQL manteve 109 fatos, com movimento bruto de **108.474,00 CZK**. O endpoint `/estatisticas` devolveu o mesmo total e a mesma contagem. [Distribuição original arquivada](https://web.archive.org/web/20070214120527id_/http://lisp.vse.cz/pkdd99/DATA/data_berka.zip)
+
+A amostra inclui os depósitos e saques em dinheiro de valor positivo da conta pública 1, sendo 12 créditos e 97 débitos. Os valores, datas e tipos vêm do arquivo original organizado por Petr Berka e Marta Sochorová. O adaptador usa cadastros fictícios do BankGuard, agência como canal técnico e meio-dia como hora convencional porque a fonte fornece a data. A validação cobre carga, reprocessamento e consulta. Detecção de fraude exigiria casos rotulados. [Resultado da execução](validacao/resultado.json) · [Verificação no GitHub Actions](https://github.com/danielgermano-data/bankguard/actions/workflows/dados-publicos.yml)
+
+<details>
+<summary>Reproduzir com Python 3.12</summary>
+
+Instale as dependências com `python -m pip install "pandas<3" "psycopg[binary]" fastapi httpx python-dotenv`. Baixe o [arquivo de entrada](https://web.archive.org/web/20070214120527id_/http://lisp.vse.cz/pkdd99/DATA/data_berka.zip) como `data_berka.zip`. Defina `POSTGRES_ADMIN_DSN` com a conexão de uma instância de teste do PostgreSQL em que seu usuário possa criar bancos temporários. Na raiz do repositório, execute `python validacao/executar.py data_berka.zip`.
+
+</details>
+
 ## Objetivo
 
 O BankGuard simula um ambiente bancario real para demonstrar praticas de Engenharia de Dados aplicadas a transacoes financeiras, qualidade de dados, modelagem relacional, modelagem dimensional, ETL, analytics e exposicao de dados via API REST.

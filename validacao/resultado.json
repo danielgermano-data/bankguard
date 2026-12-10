@@ -1,0 +1,11 @@
+{
+  "fonte_sha256": "affa4477572e9d8f2de6beff8a525d37c056d5d8e4a9670dd8c7636208c002ce",
+  "conta_publica": "1",
+  "lancamentos": 109,
+  "creditos": 12,
+  "movimento_bruto_czk": "108474.00",
+  "rejeitados": 0,
+  "execucoes_etl": 2,
+  "duplicados_na_reexecucao": 0,
+  "http_estatisticas": 200
+}
